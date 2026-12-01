@@ -1,0 +1,23 @@
+{
+    "name": "com.polyphase.build.target.xreal",
+    "displayName": "XREAL Glasses",
+    "author": "Justin Jaro",
+    "description": "Adds an 'XREAL Glasses' build target to the Polyphase editor. Builds an Android phone APK meant to be shown on XREAL One-series / 1S AR glasses over USB-C DisplayPort: stages the engine's Standalone/Android project, applies a manifest and Java overlay (resizeable landscape activity that survives display and controller hot-plug, a launcher that opens the game on the glasses display when the phone allows it, keep-screen-on), patches build.gradle from the build profile, runs Gradle and copies the APK to <project>/Build/Xreal/. Pairs with com.polyphase.xr.xreal for head tracking.",
+    "version": "0.1.0",
+    "native": {
+        "target": "editor",
+        "sourceDir": "Source",
+        "binaryName": "com.polyphase.build.target.xreal",
+        "entrySymbol": "PolyphasePlugin_GetDesc",
+        "apiVersion": 4,
+        "resolveMode": "source",
+        "buildTargets": [
+            {
+                "id": "polyphase.xreal",
+                "displayName": "XREAL Glasses",
+                "category": "Android"
+            }
+        ],
+        "binaries": []
+    }
+}

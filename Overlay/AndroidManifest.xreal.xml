@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  XREAL glasses manifest overlay.
+  Written by the Polyphase XREAL build-target addon. Tools/build-xreal.sh
+  copies it over app/src/main/AndroidManifest.xml in the staged project.
+
+  Source baseline: the engine's Standalone/Android/app/src/main/AndroidManifest.xml.
+  Deltas:
+    - XrealLauncherActivity is the LAUNCHER activity. It starts the game
+      activity on the glasses display when it can, else on the phone.
+    - The game activity (the engine's PolyphaseActivity) is resizeable, runs in
+      its own singleTask task, and handles every configuration change that
+      plugging a display or pairing a Bluetooth controller can cause, so the
+      NativeActivity is never destroyed and recreated mid-game.
+    - XrealApplication applies FLAG_KEEP_SCREEN_ON to the game window.
+    - Touchscreen and other phone-only hardware are marked not required.
+
+  Tokens substituted by the build script. In the body each is written with
+  two at-signs on each side, the same scheme the other Polyphase Android
+  overlays use. They are listed here without the at-signs because the
+  substitution would otherwise rewrite this comment too.
+    APPLICATION_ID    per-profile applicationId (also written to build.gradle)
+    GAME_ACTIVITY     fully-qualified name of PolyphaseActivity, read from
+                      the staged Java source
+    OPEN_ON_GLASSES   true | false  ("Open on glasses display" option)
+    KEEP_SCREEN_ON    true | false  ("Keep screen on" option)
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Engine baseline. INTERNET + ACCESS_NETWORK_STATE are also what the
+         head-tracking addon (com.polyphase.xr.xreal) needs for its TCP socket
+         to the glasses' USB-ethernet interface. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Nothing here is required: the game is driven by a Bluetooth gamepad,
+         keyboard or ring remote, and the glasses display has no touch input. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <application
+        android:name="com.polyphase.xreal.XrealApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Standalone"
+        android:hasCode="true"
+        android:resizeableActivity="true"
+        tools:targetApi="31">
+
+        <!-- Read by XrealLauncherActivity / XrealApplication at runtime. -->
+        <meta-data
+            android:name="com.polyphase.xreal.GAME_ACTIVITY"
+            android:value="@@GAME_ACTIVITY@@" />
+        <meta-data
+            android:name="com.polyphase.xreal.OPEN_ON_GLASSES"
+            android:value="@@OPEN_ON_GLASSES@@" />
+        <meta-data
+            android:name="com.polyphase.xreal.KEEP_SCREEN_ON"
+            android:value="@@KEEP_SCREEN_ON@@" />
+
+        <!-- Launcher trampoline. No UI: it picks a display, starts the game
+             activity there and finishes. -->
+        <activity
+            android:name="com.polyphase.xreal.XrealLauncherActivity"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The game. Its own task affinity lets the launcher start it in a new
+             task on another display; singleTask keeps a second tap on the icon
+             from creating a second NativeActivity in the same process. -->
+        <activity
+            android:name="@@GAME_ACTIVITY@@"
+            android:label="@string/app_name"
+            android:screenOrientation="landscape"
+            android:resizeableActivity="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="@@APPLICATION_ID@@.game"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|touchscreen|uiMode|colorMode|fontScale|layoutDirection|locale"
+            android:exported="false">
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="standalone" />
+        </activity>
+
+        <!-- Mirrors engine baseline: AndroidX Startup is disabled to keep
+             cold-start lean. The runtime initialises everything from C++. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="remove" />
+    </application>
+
+</manifest>

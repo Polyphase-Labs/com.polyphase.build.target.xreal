@@ -1,0 +1,15 @@
+# Editor and build output
+build/
+Intermediate/
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+CMakeLists.txt
+build.bat
+build.sh
+.vs/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc

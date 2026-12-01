@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Replaces the engine template's strings.xml so the launcher shows the
+  per-profile App Label. Tools/build-xreal.sh substitutes the APP_LABEL
+  token below (written with two at-signs on each side). Do not write the token
+  with its at-signs inside a comment: it would be substituted there as well.
+-->
+<resources>
+    <string name="app_name">@@APP_LABEL@@</string>
+</resources>
