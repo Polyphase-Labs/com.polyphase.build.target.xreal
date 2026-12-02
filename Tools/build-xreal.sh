@@ -415,11 +415,11 @@ substitute() {
     sed -i.bak "s|$token|$v_escaped|g" "$file" && rm -f "$file.bak"
 }
 
-# Java overlay. The launcher and application classes live in a fixed package
-# (com.polyphase.xreal) that does not follow applicationId / namespace, the
-# same way the engine's PolyphaseActivity keeps a fixed fully-qualified name.
-# They reference no R class and no engine class at compile time, so changing
-# Application ID never touches Java.
+# Java overlay. These classes live in a fixed package (com.polyphase.xreal)
+# that does not follow applicationId / namespace, the same way the engine's
+# PolyphaseActivity keeps a fixed fully-qualified name, and they reference no
+# R class, so changing Application ID never touches Java. The one tie to the
+# engine is XrealGameActivity's base class, filled in below.
 if [[ ! -d "$JAVA_SRC" ]]; then
     echo "[xreal] ERROR: java overlay missing: $JAVA_SRC" >&2
     exit 5
@@ -450,7 +450,18 @@ if [[ -z "$GAME_ACTIVITY_PKG" ]]; then
     echo "[xreal] ERROR: could not read the package of $GAME_ACTIVITY_FILE" >&2
     exit 5
 fi
-GAME_ACTIVITY="$GAME_ACTIVITY_PKG.PolyphaseActivity"
+ENGINE_ACTIVITY="$GAME_ACTIVITY_PKG.PolyphaseActivity"
+echo "[xreal] engine activity: $ENGINE_ACTIVITY"
+
+# XrealGameActivity extends the engine's activity, so its source needs the
+# real class name written in before it will compile.
+GAME_ACTIVITY_JAVA="$JAVA_ROOT/com/polyphase/xreal/XrealGameActivity.java"
+if [[ ! -f "$GAME_ACTIVITY_JAVA" ]]; then
+    echo "[xreal] ERROR: XrealGameActivity.java missing from the java overlay" >&2
+    exit 5
+fi
+substitute "$GAME_ACTIVITY_JAVA" "@@ENGINE_ACTIVITY@@" "$ENGINE_ACTIVITY"
+GAME_ACTIVITY="com.polyphase.xreal.XrealGameActivity"
 echo "[xreal] game activity: $GAME_ACTIVITY"
 
 # Manifest overlay: full replacement of the template manifest.

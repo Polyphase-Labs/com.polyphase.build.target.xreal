@@ -11,8 +11,9 @@ Tested with an XREAL 1S on a Pixel 10 Pro XL.
 
 ## What it changes compared to the Android target
 
-- A small launcher opens the game on the glasses' display when the phone allows
-  it, and on the phone screen (mirrored to the glasses) when it does not.
+- The game is drawn straight onto the glasses' display, at the glasses' own
+  resolution, and the phone screen is left free. This works on phones that only
+  mirror, which is most of them.
 - Plugging the glasses in or pairing a controller no longer restarts the game.
 - The screen stays awake while the game is in front.
 - The game draws across the whole screen, including beside the camera cutout,

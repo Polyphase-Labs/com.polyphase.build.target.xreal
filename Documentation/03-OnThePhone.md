@@ -9,32 +9,43 @@ screen shows up in the glasses when you plug them in, you are fine.
 The glasses have no battery. They run off the phone, so expect the phone to
 drain faster than usual.
 
-## Mirrored, or on the glasses
+## Where the game is drawn
 
-There are two ways the game can reach the glasses.
+With **Open on glasses display** ticked, the game is drawn on the glasses and
+the phone screen goes blank. It works like this:
 
-**Mirrored.** The game runs on the phone screen and Android copies the screen
-to the glasses. This is what most phones do, Pixels included, unless you have
-changed a developer setting. It works, tracking works, and stereo works in the
-glasses' Half SBS mode.
+1. The app starts on the phone as usual.
+2. If an external display is attached, the app opens a window on it and moves
+   its drawing there. Android stops mirroring to that display while the window
+   is up.
+3. If the glasses are unplugged, or drop the picture for a moment while
+   changing between 2D and 3D, the game goes back to the phone screen and moves
+   across again when the display returns.
 
-**On the glasses' display.** The game runs on the glasses as a second screen
-and the phone screen is free. This needs a phone that lets apps open on an
-external display, such as a Samsung with DeX or a Pixel with the desktop mode
-developer option turned on.
+This does not depend on the phone having a desktop mode. Any phone that can
+show its screen on the glasses can do it.
 
-With **Open on glasses display** ticked, the launcher asks Android for the
-second way and quietly uses the first when Android says no. You do not have to
-set anything per phone.
+Compared with plain mirroring you get the glasses' full picture. A phone screen
+is wider than 16:9, so a mirrored game has black bars above and below it in the
+glasses. Drawn directly, it fills them.
 
-To see which one you got:
+With the option unticked the game stays on the phone screen and Android mirrors
+it.
+
+To see what happened:
 
 ```
 adb logcat -s PolyphaseXreal
 ```
 
-It prints one line when the app starts, either that it asked to start on a
-display or that it found none and started on the phone.
+It prints a line each time the game moves to the external display or back.
+
+### Touches
+
+The phone screen still takes touches while the game is on the glasses, and they
+reach the game as usual. Their coordinates are in phone-screen pixels, not in
+the glasses' picture, so treat a touch as a button press or a swipe, not as
+pointing at something.
 
 ## Plugging and unplugging
 
@@ -43,7 +54,7 @@ a Bluetooth controller connects or disconnects. Android would normally restart
 an app for each of those.
 
 Switching the glasses between 2D and 3D makes them drop the picture for a few
-seconds. The game carries on underneath.
+seconds. The game carries on, on the phone screen, until it comes back.
 
 ## Controllers
 
@@ -61,9 +72,9 @@ spare button.
 
 Phones keep apps clear of the camera cutout in landscape, which leaves a black
 strip down one side. This target switches that off for the game so its picture
-is centred. In 2D you would hardly notice the difference. In stereo it matters,
-because the glasses split the picture down the middle and an off-centre picture
-gives each eye the wrong half.
+is centred. That matters when the game is mirrored in stereo, because the
+glasses split the picture down the middle and an off-centre picture gives each
+eye the wrong half.
 
 ## Stereo 3D
 

@@ -8,7 +8,8 @@
   Deltas:
     - XrealLauncherActivity is the LAUNCHER activity. It starts the game
       activity on the glasses display when it can, else on the phone.
-    - The game activity (the engine's PolyphaseActivity) is resizeable, runs in
+    - The game activity (XrealGameActivity, the engine's PolyphaseActivity
+      plus drawing on an external display) is resizeable, runs in
       its own singleTask task, and handles every configuration change that
       plugging a display or pairing a Bluetooth controller can cause, so the
       NativeActivity is never destroyed and recreated mid-game.
@@ -20,8 +21,8 @@
   overlays use. They are listed here without the at-signs because the
   substitution would otherwise rewrite this comment too.
     APPLICATION_ID    per-profile applicationId (also written to build.gradle)
-    GAME_ACTIVITY     fully-qualified name of PolyphaseActivity, read from
-                      the staged Java source
+    GAME_ACTIVITY     fully-qualified name of the game activity
+                      (XrealGameActivity, which extends the engine's own)
     OPEN_ON_GLASSES   true | false  ("Open on glasses display" option)
     KEEP_SCREEN_ON    true | false  ("Keep screen on" option)
 -->
