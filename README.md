@@ -19,6 +19,9 @@ Tested with an XREAL 1S on a Pixel 10 Pro XL.
 - The game draws across the whole screen, including beside the camera cutout,
   so a mirrored picture is centred. Stereo 3D needs that.
 - The permissions the head tracking addon needs are in the manifest.
+- Other packages can bring their own Android pieces (Java, Gradle lines) and the
+  project can ship files straight into the APK. See
+  [Documentation/06-AndroidExtras.md](Documentation/06-AndroidExtras.md).
 
 For head tracking and stereo 3D, install `com.polyphase.xr.xreal` as well. This
 target compiles it into the app.
@@ -63,6 +66,7 @@ will open on an empty screen.
 | [03-OnThePhone.md](Documentation/03-OnThePhone.md) | Mirroring, opening on the glasses, controllers |
 | [04-Troubleshooting.md](Documentation/04-Troubleshooting.md) | Build failures and things that go wrong on the phone |
 | [05-HowItWorks.md](Documentation/05-HowItWorks.md) | What the build does, step by step, and the files involved |
+| [06-AndroidExtras.md](Documentation/06-AndroidExtras.md) | Java, Gradle lines and raw files from other packages and the project |
 
 ## Limits
 

@@ -545,6 +545,67 @@ else
     exit 4
 fi
 
+# ----- Android pieces from other packages ----------------------------------
+#
+# Any package in the project can bring its own Android pieces in
+# Packages/<id>/Android/:
+#   java/                  Java sources, copied into the app
+#   gradle-dependencies    lines added inside build.gradle's dependencies { }
+#   gradle-android         lines added inside build.gradle's android { }
+# The project's own AndroidAssets/ folder is copied into the APK's assets, for
+# files the engine does not cook, such as machine learning models.
+#
+# The staged java folder is not wiped between builds, so the files copied last
+# time are listed in a stamp and removed first. A package that is taken out of
+# the project then takes its Java with it.
+
+EXTRA_STAMP="$STAGING/.package-java-files"
+if [[ -f "$EXTRA_STAMP" ]]; then
+    while IFS= read -r _rel; do
+        [[ -n "$_rel" ]] && rm -f "$JAVA_ROOT/$_rel"
+    done < "$EXTRA_STAMP"
+    rm -f "$EXTRA_STAMP"
+fi
+
+# Adds the lines of a file inside the first top-level "<block> {" of build.gradle.
+add_to_gradle_block() {
+    local block="$1"; local file="$2"
+    awk -v block="$block" -v extra="$file" '
+        !done && $0 ~ "^" block "[[:space:]]*\\{" {
+            print
+            while ((getline line < extra) > 0) { sub(/\r$/, "", line); print "    " line }
+            close(extra)
+            done = 1
+            next
+        }
+        { print }
+    ' "$BUILD_GRADLE" > "$BUILD_GRADLE.tmp" && mv "$BUILD_GRADLE.tmp" "$BUILD_GRADLE"
+}
+
+for _pkg in "$PROJECT_DIR"/Packages/*/; do
+    _android="${_pkg}Android"
+    [[ -d "$_android" ]] || continue
+    _id="$(basename "$_pkg")"
+    if [[ -d "$_android/java" ]]; then
+        cp -a "$_android/java/." "$JAVA_ROOT/"
+        (cd "$_android/java" && find . -type f -name '*.java' | sed 's|^\./||') >> "$EXTRA_STAMP"
+        echo "[xreal] added Java from $_id"
+    fi
+    if [[ -f "$_android/gradle-dependencies" ]]; then
+        add_to_gradle_block "dependencies" "$_android/gradle-dependencies"
+        echo "[xreal] added Gradle dependencies from $_id"
+    fi
+    if [[ -f "$_android/gradle-android" ]]; then
+        add_to_gradle_block "android" "$_android/gradle-android"
+        echo "[xreal] added Gradle android settings from $_id"
+    fi
+done
+
+if [[ -d "$PROJECT_DIR/AndroidAssets" ]]; then
+    cp -a "$PROJECT_DIR/AndroidAssets/." "$ASSETS_DIR/"
+    echo "[xreal] copied AndroidAssets into the APK"
+fi
+
 if [[ "$SIGNING_MODE" != "debug" ]]; then
     echo "[xreal] NOTE: signing mode '$SIGNING_MODE' is not wired yet; the template's debug signingConfig is used." >&2
 fi
